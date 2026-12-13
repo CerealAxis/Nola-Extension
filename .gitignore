@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-firefox/
+release/
+coverage/
+*.log
+*.tsbuildinfo
+.env*
+*.pem
+.DS_Store

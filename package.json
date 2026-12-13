@@ -1,0 +1,60 @@
+{
+  "name": "nola-extension",
+  "version": "2.0.4",
+  "private": true,
+  "description": "Nola translation extension for Chrome, Edge and Firefox",
+  "license": "GPL-3.0-only",
+  "author": "CerealAxis",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && node src/extension/build.mjs && node src/extension/build.mjs --firefox",
+    "package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-browser-extension.ps1",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@lobehub/icons": "^5.22.0",
+    "@zip.js/zip.js": "2.24.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "dompurify": "3.4.17",
+    "lucide-react": "^0.468.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "11.0.0",
+    "tailwind-merge": "^3.7.0",
+    "unified": "11.0.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.7",
+    "@types/node": "24.13.3",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@types/unist": "3.0.3",
+    "@vitejs/plugin-react": "5.2.0",
+    "jsdom": "29.1.1",
+    "tailwindcss": "^4.1.11",
+    "typescript": "7.0.2",
+    "vite": "7.3.6",
+    "vitest": "^4.1.11"
+  },
+  "packageManager": "npm@11.17.0",
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11 <12"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.1": true
+  }
+}

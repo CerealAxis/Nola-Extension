@@ -1,0 +1,118 @@
+name: Build and release Nola Extension
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: extension-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    outputs:
+      stable: ${{ steps.release.outputs.stable }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check release version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF_NAME -cne "v$version") {
+            throw 'The release tag must match the numeric extension version in package.json'
+          }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run package
+      - uses: actions/upload-artifact@v7
+        with:
+          path: release/Nola-Chrome-Extension-v*.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: release/Nola-Edge-Extension-v*.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: release/Nola-Firefox-Extension-v*.zip
+          archive: false
+          if-no-files-found: error
+      - name: Publish release assets
+        id: release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $prerelease = (gh release view $tag --json isPrerelease --jq .isPrerelease 2>$null) -eq 'true'
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --generate-notes --verify-tag
+            if ($LASTEXITCODE -ne 0) { throw 'Creating release failed' }
+          }
+          $assets = @(Get-ChildItem -LiteralPath release -File -Filter 'Nola-*-Extension-v*.zip' | ForEach-Object FullName)
+          if ($assets.Count -ne 3) { throw 'Expected Chrome, Edge and Firefox ZIPs' }
+          gh release upload $tag @assets --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Uploading release assets failed' }
+          "stable=$((-not $prerelease).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+  edge-store:
+    name: Submit to Microsoft Edge Add-ons
+    needs: windows
+    if: needs.windows.outputs.stable == 'true' && vars.EDGE_ADDON_PRODUCT_ID != ''
+    runs-on: windows-2022
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+    concurrency:
+      group: edge-addons-publish
+      queue: max
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: Nola-Edge-Extension-v*.zip
+          path: release
+          merge-multiple: true
+          skip-decompress: true
+      - name: Submit the Edge extension for certification
+        id: submit
+        shell: pwsh
+        env:
+          EDGE_ADDON_PRODUCT_ID: ${{ vars.EDGE_ADDON_PRODUCT_ID }}
+          EDGE_ADDON_CLIENT_ID: ${{ secrets.EDGE_ADDON_CLIENT_ID }}
+          EDGE_ADDON_API_KEY: ${{ secrets.EDGE_ADDON_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = @(Get-ChildItem -LiteralPath release -Filter 'Nola-Edge-Extension-v*.zip' -File)
+          if ($zip.Count -ne 1) { throw 'Expected one Edge extension ZIP' }
+          ./scripts/publish-edge-extension.ps1 -PackagePath $zip[0].FullName
+      - name: Record the submitted Edge package
+        if: steps.submit.outputs.package != ''
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.submit.outputs.package }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
