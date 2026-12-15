@@ -32,6 +32,10 @@ Nola 浏览器扩展支持 Chrome、Edge 和 Firefox，可翻译网页、选中�
 
 <table width="100%">
   <tr>
+    <td width="190"><a href="https://discord.gg/6eqXHVMmXD"><img src="https://img.shields.io/badge/CHAT-DISCORD-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white&amp;labelColor=000000" alt="Discord"></a></td>
+    <td>在 Discord 提问，和开发者及其他用户交流。</td>
+  </tr>
+  <tr>
     <td width="190"><a href="https://qm.qq.com/q/XfZ71UEhsk"><img src="https://img.shields.io/badge/CHAT-QQ-0099FF?style=for-the-badge&amp;logo=tencentqq&amp;logoColor=white&amp;labelColor=000000" alt="QQ"></a></td>
     <td>中国大陆专属。</td>
   </tr>

@@ -32,6 +32,10 @@ Nola Extension translates web pages, selected text, video captions and documents
 
 <table width="100%">
   <tr>
+    <td width="190"><a href="https://discord.gg/6eqXHVMmXD"><img src="https://img.shields.io/badge/CHAT-DISCORD-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white&amp;labelColor=000000" alt="Discord"></a></td>
+    <td>Ask questions and talk with developers and other users on Discord.</td>
+  </tr>
+  <tr>
     <td width="190"><a href="https://qm.qq.com/q/XfZ71UEhsk"><img src="https://img.shields.io/badge/CHAT-QQ-0099FF?style=for-the-badge&amp;logo=tencentqq&amp;logoColor=white&amp;labelColor=000000" alt="QQ"></a></td>
     <td>For users in mainland China.</td>
   </tr>
